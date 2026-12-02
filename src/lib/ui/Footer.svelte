@@ -6,6 +6,7 @@
 	import { page } from '$app/state';
 	import Logo from './Logo.svelte';
 	import { shouldBeContainer } from '#lib/layout.js';
+	import { OPEN_PRICES_BASE_URL } from '#lib/const.js';
 
 	import IconSimpleIconsX from '@iconify-svelte/simple-icons/x';
 	import IconSimpleIconsMastodon from '@iconify-svelte/simple-icons/mastodon';
@@ -131,28 +132,34 @@
 		}
 	]);
 
-	const LINKS_OPEN_X_FACTS = [
+	const LINKS_OPEN_X_FACTS = $derived([
 		{
-			flavor: 'off',
+			url: `${resolve('/')}?flavor=off`,
 			key: 'footer.open_x_facts.open_food_facts',
 			default: 'Open Food Facts'
 		},
 		{
-			flavor: 'obf',
+			url: `${resolve('/')}?flavor=obf`,
 			key: 'footer.open_x_facts.open_beauty_facts',
 			default: 'Open Beauty Facts'
 		},
 		{
-			flavor: 'opff',
+			url: `${resolve('/')}?flavor=opff`,
 			key: 'footer.open_x_facts.open_pet_food_facts',
 			default: 'Open Pet Food Facts'
 		},
 		{
-			flavor: 'opf',
+			url: `${resolve('/')}?flavor=opf`,
 			key: 'footer.open_x_facts.open_products_facts',
 			default: 'Open Products Facts'
+		},
+		{
+			url: OPEN_PRICES_BASE_URL,
+			target: '_blank',
+			key: 'footer.open_x_facts.open_prices',
+			default: 'Open Prices'
 		}
-	];
+	]);
 
 	const LINKS_FOOTER = $derived([
 		{ url: resolve('/static/[id]', { id: 'legal' }), key: 'footer.links.legal' },
@@ -226,9 +233,11 @@
 			})}
 		</p>
 		<div class="mt-2 flex flex-wrap gap-2">
-			{#each LINKS_OPEN_X_FACTS as link (link.flavor)}
+			{#each LINKS_OPEN_X_FACTS as link (link.url)}
 				<a
-					href={`${resolve('/')}?flavor=${link.flavor}`}
+					href={link.url}
+					target={link.target}
+					rel={link.target ? 'noopener noreferrer' : undefined}
 					class="rounded-full bg-secondary-content px-4 py-2 text-primary transition-opacity hover:opacity-80"
 				>
 					{$_(link.key, { default: link.default })}
